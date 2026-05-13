@@ -1,0 +1,486 @@
+================================================================================
+  DOKUMENTACE: tasks.component.ts — Správa úkolů (Angular)
+================================================================================
+
+Tento soubor je Angular ekvivalent Tasks.jsx z Reactu.
+Implementuje kompletní CRUD, tabulku, filtrování, řazení, stránkování,
+záložky a Snackbar pomocí Angular konceptů (HttpClient, Observable, direktivy).
+
+--------------------------------------------------------------------------------
+IMPORTY (řádky 1–7)
+--------------------------------------------------------------------------------
+
+  import { Component, OnInit } from '@angular/core';
+
+    - Component = dekorátor pro označení třídy jako Angular komponenty.
+    - OnInit = interface (kontrakt), který říká, že třída má metodu ngOnInit().
+    - Ekvivalent: v Reactu není potřeba importovat pro useEffect, ale v Angular
+      musíme explicitně říci "tato třída implementuje OnInit".
+
+  import { Router } from '@angular/router';
+
+    - Navigační služba pro přesměrování.
+    - Použití: this.router.navigate(['/login']).
+
+  import { CommonModule } from '@angular/common';
+
+    - Obsahuje *ngFor, *ngIf, [ngClass] direktivy.
+    - Bez toho by tyto direktivy v šabloně nefungovaly.
+
+  import { FormsModule } from '@angular/forms';
+
+    - Nutný pro [(ngModel)] — two-way data binding ve formuláři.
+
+  import { HttpClient, HttpHeaders } from '@angular/common/http';
+
+    - HttpClient = Angular HTTP klient pro volání API.
+    - HttpHeaders = třída pro vytvoření HTTP hlaviček (Authorization, Content-Type).
+
+--------------------------------------------------------------------------------
+TYPESCRIPT INTERFACE — Task (řádky 9–15)
+--------------------------------------------------------------------------------
+
+  interface Task {
+    id: number;
+    title: string;
+    completed: boolean;
+    dueDate: string;
+    userId?: number;
+  }
+
+    - Interface = popis struktury objektu v TypeScriptu.
+    - Říká: "každý objekt Task musí mít tyto vlastnosti s těmito typy".
+    - "?" u userId = volitelné pole (může, ale nemusí existovat).
+    - Výhody: IDE (VS Code) nabídne autocomplete, TypeScript odhalí překlepy.
+    - Příklad: pokud napíšeme task.titlee, TypeScript vyhodí chybu (překlep).
+    - V čistém JavaScriptu (React) toto nemáme — tam TypeScript typy nejsou.
+
+--------------------------------------------------------------------------------
+@COMPONENT DEKORÁTOR (řádky 17–293)
+--------------------------------------------------------------------------------
+
+  @Component({
+    selector: 'app-tasks',
+    standalone: true,
+    imports: [CommonModule, FormsModule],
+    template: `...`,
+    styles: [`...`]
+  })
+
+    - Metadata Angular komponenty.
+    - selector: 'app-tasks' = HTML tag: <app-tasks>.
+    - standalone: true = nevyžaduje NgModule.
+    - imports = co tato komponenta potřebuje.
+    - template = inline HTML šablona.
+    - styles = CSS styly platné jen pro tuto komponentu (scoped).
+
+--------------------------------------------------------------------------------
+HTML ŠABLONA — klíčové Angular direktivy
+--------------------------------------------------------------------------------
+
+  <!-- Záhlaví stránky -->
+
+    - HTML komentáře v Angular šabloně pro přehlednost.
+
+  (click)="handleLogout()"
+
+    - Event binding — při kliknutí zavolej metodu handleLogout().
+    - Kulaté závorky () = Angular event binding (HTML → TypeScript).
+
+  {{ username }}
+
+    - Interpolace — Angular vypíše hodnotu vlastnosti username z třídy.
+    - Automaticky se aktualizuje pokud se username změní.
+
+  [class.active]="activeTab === 'all'"
+
+    - Podmíněné přidání CSS třídy.
+    - Přidá třídu "active" POUZE pokud activeTab === 'all'.
+    - Jinak třídu neaplikuje.
+    - Toto řídí, která záložka vypadá jako "aktivní" (zvýrazněná).
+
+  (click)="setTab('all')"
+
+    - Při kliknutí na záložku zavolá metodu setTab() s parametrem 'all'.
+
+  [(ngModel)]="search"
+  (ngModelChange)="filterAndSortTasks()"
+
+    - Two-way binding pro vyhledávací input.
+    - [(ngModel)]="search" = synchronizuje hodnotu inputu s vlastností search.
+    - (ngModelChange) = volá se pokaždé, když se hodnota inputu změní.
+    - Kombinace: při psaní se aktualizuje search A zavolá se filtrování.
+
+  *ngIf="showForm"
+
+    - Structural directive — přidá nebo odstraní celý blok HTML z DOM.
+    - Pokud showForm = false, formulář vůbec neexistuje v HTML (není jen skrytý).
+    - Pokud showForm = true, formulář se přidá do DOM.
+
+  {{ editingTask ? '✏️ Upravit úkol' : '➕ Nový úkol' }}
+
+    - Interpolace s ternárním operátorem.
+    - Záhlaví formuláře se mění podle kontextu.
+
+  (click)="editingTask ? handleUpdate() : handleCreate()"
+
+    - Event binding s ternárním operátorem.
+    - Jedno tlačítko zvládá dvě akce podle kontextu (vytvoření vs. úprava).
+
+  (click)="sortBy('title')"
+
+    - Kliknutím na záhlaví tabulky se zavolá metoda sortBy() s názvem sloupce.
+
+  {{ sortField === 'title' ? (sortOrder === 'asc' ? '↑' : '↓') : '' }}
+
+    - Vnořený ternární operátor.
+    - Zobrazí šipku ↑ nebo ↓ pokud je tento sloupec aktivní pro řazení.
+    - Jinak zobrazí prázdný řetězec.
+
+  *ngFor="let task of currentItems"
+
+    - Structural directive pro iteraci (smyčka).
+    - Pro každý prvek "task" v poli "currentItems" vytvoří jeden <tr> element.
+    - "task" = lokální proměnná dostupná uvnitř <tr>.
+    - Ekvivalent: {currentItems.map(task => <tr>...</tr>)} v Reactu.
+
+  [ngClass]="task.completed ? 'bg-success' : 'bg-warning'"
+
+    - Dynamická CSS třída podle stavu úkolu.
+    - completed = true → "bg-success" (zelená).
+    - completed = false → "bg-warning" (žlutá).
+
+  [class.disabled]="currentPage === 1"
+
+    - Přidá třídu "disabled" tlačítku Předchozí pokud jsme na první stránce.
+    - Vizuálně deaktivuje tlačítko (Bootstrap styl).
+
+  *ngIf="snackbar.show"
+
+    - Toast/Snackbar se zobrazí pouze pokud snackbar.show = true.
+    - position: fixed → přichycen k obrazovce, ne k obsahu stránky.
+
+--------------------------------------------------------------------------------
+TŘÍDA TasksComponent — vlastnosti (stav)
+--------------------------------------------------------------------------------
+
+  tasks: Task[] = [];
+
+    - Pole objektů typu Task (TypeScript typování).
+    - "Task[]" = pole objektů Task.
+    - Ekvivalent: const [tasks, setTasks] = useState([]) v Reactu.
+
+  filteredTasks: Task[] = [];
+
+    - Úkoly po aplikování filtru — toto se zobrazuje v tabulce.
+
+  currentItems: Task[] = [];
+
+    - Úkoly na aktuální stránce (výřez z filteredTasks).
+
+  search = '';
+
+    - Text vyhledávání. TypeScript odvodí typ string automaticky.
+
+  sortField = 'title';
+
+    - Pole řazení. Počáteční hodnota = 'title'.
+
+  sortOrder: 'asc' | 'desc' = 'asc';
+
+    - Typ "union type" — hodnota může být jen 'asc' nebo 'desc'.
+    - TypeScript vyhodí chybu pokud přiřadíme jinou hodnotu.
+    - V Reactu by bylo: const [sortOrder, setSortOrder] = useState('asc').
+
+  editingTask: Task | null = null;
+
+    - "Task | null" = union type — buď objekt Task nebo null.
+    - null = přidáváme nový úkol, Task = upravujeme existující.
+
+  snackbar = { show: false, message: '' };
+
+    - Stav Snackbar notifikace — objekt s dvěma vlastnostmi.
+    - show: zda je viditelná, message: text notifikace.
+
+  private apiUrl = '...';
+
+    - "private" = přístupná jen uvnitř třídy.
+    - URL Apiary mock API.
+
+--------------------------------------------------------------------------------
+KONSTRUKTOR — Dependency Injection
+--------------------------------------------------------------------------------
+
+  constructor(
+    private router: Router,
+    private http: HttpClient
+  ) { }
+
+    - Konstruktor = metoda volaná při vytvoření komponenty.
+    - Angular automaticky "vstříkne" (injektuje) potřebné služby.
+    - "private router: Router" = Angular dodá instanci Router služby.
+    - "private http: HttpClient" = Angular dodá instanci HttpClient služby.
+    - Toto je DEPENDENCY INJECTION — nevytváříme instance sami (new Router()).
+    - Angular ví co injektovat díky TypeScript typům ": Router", ": HttpClient".
+
+--------------------------------------------------------------------------------
+METODA ngOnInit() — Lifecycle hook
+--------------------------------------------------------------------------------
+
+  ngOnInit() { ... }
+
+    - Lifecycle hook — Angular ho zavolá automaticky JEDNOU po inicializaci.
+    - Správné místo pro:
+        - Kontrolu přihlášení (je uživatel přihlášen?).
+        - Načtení dat z API.
+        - Inicializaci hodnot ze localStorage.
+    - Ekvivalent: useEffect(() => {...}, []) v Reactu (prázdné závislosti = jednou).
+
+  const token = localStorage.getItem('token');
+  if (!token) { this.router.navigate(['/login']); return; }
+
+    - Ochrana stránky — pokud není token, přesměruj na login.
+    - Stejná logika jako v React Tasks.jsx.
+
+  this.username = localStorage.getItem('username') || '';
+
+    - Přečte username z localStorage.
+    - "|| ''" = pokud je null (klíč neexistuje), použij prázdný řetězec.
+    - Fallback hodnota zabrání zobrazení "null" na stránce.
+
+--------------------------------------------------------------------------------
+METODA getHeaders() — JWT hlavičky
+--------------------------------------------------------------------------------
+
+  private getHeaders(): HttpHeaders {
+
+    - "private" = interní helper metoda, nevolá se z šablony.
+    - ": HttpHeaders" = návratový typ funkce (TypeScript).
+    - Vrací instanci HttpHeaders s Authorization a Content-Type hlavičkami.
+
+  return new HttpHeaders({
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json'
+  });
+
+    - Vytvoří Angular HttpHeaders objekt.
+    - Bearer token = způsob předání JWT tokenu serveru.
+    - V Reactu jsme vraceli prostý objekt {}, zde musíme použít třídu HttpHeaders.
+
+--------------------------------------------------------------------------------
+METODA fetchTasks() — READ (GET /tasks)
+--------------------------------------------------------------------------------
+
+  fetchTasks() {
+    this.http.get<Task[]>(`${this.apiUrl}/tasks`, { headers: this.getHeaders() })
+      .subscribe({ ... });
+  }
+
+    - Načte úkoly z API.
+    - "this.http.get<Task[]>" = GET požadavek, odpověď bude pole Task objektů.
+    - "<Task[]>" = TypeScript generics — říkáme jaký typ očekáváme v odpovědi.
+    - Vrací Observable — musíme zavolat .subscribe() pro zahájení požadavku.
+
+  .subscribe({
+    next: (data) => { this.tasks = data; this.filterAndSortTasks(); },
+    error: () => this.showSnackbar('Chyba při načítání úkolů')
+  })
+
+    - "next" = zavolá se při úspěšné odpovědi.
+    - this.tasks = data → uloží úkoly do vlastnosti třídy.
+    - "error" = zavolá se při chybě (výpadek sítě, server error).
+    - Bez .subscribe() by se HTTP požadavek vůbec neposlal.
+
+--------------------------------------------------------------------------------
+METODA filterAndSortTasks() — filtrování, řazení
+--------------------------------------------------------------------------------
+
+  filterAndSortTasks() { ... }
+
+    - Filtruje a řadí tasks, výsledek uloží do filteredTasks.
+    - Volá se: při načtení dat, při psaní do vyhledávacího pole, při změně záložky.
+
+  this.tasks.filter(task => task.title.toLowerCase().includes(this.search.toLowerCase()))
+
+    - Ekvivalent Reactové verze — stejná logika, jen s "this." prefix.
+    - .filter() = vrátí nové pole s prvky splňujícími podmínku.
+
+  a[this.sortField as keyof Task]
+
+    - Přístup k vlastnosti objektu přes dynamický klíč.
+    - "as keyof Task" = TypeScript type assertion.
+    - Říkáme TypeScriptu: "věř mi, že sortField je platný klíč objektu Task".
+    - Bez toho by TypeScript vyhodil chybu (nezná typ a[dynamický klíč]).
+
+  this.totalPages = Math.ceil(this.filteredTasks.length / this.itemsPerPage);
+  if (this.currentPage > this.totalPages) this.currentPage = 1;
+
+    - Přepočítá celkový počet stránek.
+    - Pokud po filtrování je méně stránek než aktuální stránka → reset na 1.
+
+--------------------------------------------------------------------------------
+METODA updateCurrentItems() — stránkování
+--------------------------------------------------------------------------------
+
+  updateCurrentItems() { ... }
+
+    - Vybere z filteredTasks jen prvky pro aktuální stránku.
+    - .slice(začátek, konec) = výřez pole.
+    - Výsledek uloží do currentItems — to se pak zobrazuje v tabulce (*ngFor).
+
+--------------------------------------------------------------------------------
+METODA setTab() — přepnutí záložky
+--------------------------------------------------------------------------------
+
+  setTab(tab: string) { ... }
+
+    - ": string" = TypeScript typování parametru.
+    - Nastaví activeTab → šablona automaticky aktualizuje [class.active] na záložkách.
+    - Resetuje currentPage na 1 (aby se nezůstalo na neexistující stránce).
+    - Zavolá filterAndSortTasks() pro překreslení tabulky.
+
+--------------------------------------------------------------------------------
+METODA sortBy() — řazení sloupce
+--------------------------------------------------------------------------------
+
+  sortBy(field: string) { ... }
+
+    - Voláno kliknutím na záhlaví tabulky.
+    - Pokud se klikne dvakrát na stejný sloupec → obrátí směr (asc ↔ desc).
+    - Pokud jiný sloupec → nastaví nový sloupec a směr 'asc'.
+    - Stejná logika jako handleSort() v Reactu.
+
+--------------------------------------------------------------------------------
+METODA showSnackbar() — Toast notifikace
+--------------------------------------------------------------------------------
+
+  showSnackbar(message: string) { ... }
+
+    - Zobrazí Toast na 3 sekundy.
+    - this.snackbar = { show: true, message } → Angular automaticky překreslí šablonu.
+    - setTimeout(() => ... , 3000) → po 3 sekundách skryje Toast.
+    - V React verzi: setToastMessage() + setShowToast(true) = ekvivalent.
+
+--------------------------------------------------------------------------------
+METODY openForm() a closeForm()
+--------------------------------------------------------------------------------
+
+  openForm() { ... }
+
+    - Otevře formulář pro přidání nového úkolu.
+    - editingTask = null → formulář ví, že jde o nový úkol.
+    - Vymaže předchozí data formuláře.
+
+  closeForm() { ... }
+
+    - Zavře formulář.
+    - editingTask = null → reset.
+
+--------------------------------------------------------------------------------
+METODA handleCreate() — CREATE (POST /tasks)
+--------------------------------------------------------------------------------
+
+  handleCreate() {
+    this.http.post<Task>(url, body, options).subscribe({ ... });
+  }
+
+    - Pošle POST požadavek s daty formuláře.
+    - { ...this.formData, userId: parseInt(userId) }
+        → spread operator rozbalí formData a přidá userId.
+    - Při úspěchu: přidá nový úkol na začátek pole, zavře formulář, zobrazí Toast.
+
+  this.tasks = [newTask, ...this.tasks];
+
+    - Přidá nový úkol na ZAČÁTEK pole.
+    - "...this.tasks" = spread operator rozbalí stávající pole.
+
+--------------------------------------------------------------------------------
+METODA handleUpdate() — UPDATE (PUT /tasks/{id})
+--------------------------------------------------------------------------------
+
+  handleUpdate() {
+    if (!this.editingTask) return;
+    ...
+    this.http.put<Task>(url, body, options).subscribe({ ... });
+  }
+
+    - if (!this.editingTask) return = bezpečnostní kontrola (TypeScript).
+    - TypeScript ví, že editingTask může být null → vyžaduje kontrolu.
+    - URL obsahuje id úkolu: /tasks/${this.editingTask.id}.
+
+  this.tasks.map(t => t.id === this.editingTask!.id ? updatedTask : t)
+
+    - .map() = projde každý prvek a vrátí nové pole.
+    - "!" (non-null assertion operator) = říkáme TypeScriptu "editingTask určitě není null".
+    - Výsledek: pole s aktualizovaným úkolem, ostatní zůstanou stejné.
+
+--------------------------------------------------------------------------------
+METODA handleDelete() — DELETE (DELETE /tasks/{id})
+--------------------------------------------------------------------------------
+
+  handleDelete(id: number) { ... }
+
+    - Parametr "id: number" = TypeScript typování — id musí být číslo.
+    - window.confirm() = potvrzovací dialog prohlížeče.
+    - Při úspěchu: odstraní úkol z pole pomocí .filter().
+
+  this.tasks = this.tasks.filter(t => t.id !== id);
+
+    - Odstraní smazaný úkol z lokálního pole.
+    - .filter() zachová jen úkoly s jiným id.
+
+--------------------------------------------------------------------------------
+METODA handleEdit() — editace úkolu
+--------------------------------------------------------------------------------
+
+  handleEdit(task: Task) { ... }
+
+    - "task: Task" = parametr musí být objektu typu Task.
+    - Naplní formulář daty kliknutého úkolu.
+    - this.editingTask = task → formulář ví, že jde o úpravu.
+
+--------------------------------------------------------------------------------
+METODY previousPage() a nextPage() — stránkování
+--------------------------------------------------------------------------------
+
+  previousPage() {
+    if (this.currentPage > 1) { this.currentPage--; this.updateCurrentItems(); }
+  }
+
+    - Přejde na předchozí stránku, ale ne pod stránku 1.
+    - "this.currentPage--" = zkrácený zápis pro currentPage = currentPage - 1.
+
+  nextPage() {
+    if (this.currentPage < this.totalPages) { this.currentPage++; this.updateCurrentItems(); }
+  }
+
+    - Přejde na další stránku, ale ne za poslední.
+
+================================================================================
+SROVNÁNÍ REACT vs. ANGULAR — Tasks:
+================================================================================
+
+  | Věc               | React (Tasks.jsx)          | Angular (tasks.component.ts) |
+  |-------------------|----------------------------|------------------------------|
+  | Stav              | useState([])               | tasks: Task[] = []           |
+  | Změna stavu       | setTasks([...])            | this.tasks = [...]           |
+  | Lifecycle         | useEffect(() => {}, [])    | ngOnInit()                   |
+  | HTTP GET          | fetch() + await            | http.get().subscribe()       |
+  | HTTP POST         | fetch() + method: 'POST'   | http.post().subscribe()      |
+  | Smyčka v šabloně  | .map() v JSX               | *ngFor direktiva             |
+  | Podmíněné zobr.   | {condition && <el />}      | *ngIf="condition"            |
+  | Event handling    | onClick={fn}               | (click)="fn()"               |
+  | CSS třídy         | className                  | class nebo [ngClass]         |
+  | Formulář          | value={} onChange={}       | [(ngModel)]                  |
+  | Typování          | žádné (plain JS)           | TypeScript interface Task    |
+
+================================================================================
+SHRNUTÍ TOKU CRUD OPERACÍ (Angular):
+================================================================================
+
+  READ:    ngOnInit() → fetchTasks() → http.get().subscribe() → this.tasks = data
+  CREATE:  Formulář → openForm() → vyplnit → handleCreate() → http.post().subscribe()
+  UPDATE:  handleEdit(task) → formulář s daty → handleUpdate() → http.put().subscribe()
+  DELETE:  handleDelete(id) → potvrzení → http.delete().subscribe() → filter z pole
+
+================================================================================

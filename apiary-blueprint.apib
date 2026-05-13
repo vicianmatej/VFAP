@@ -1,0 +1,211 @@
+FORMAT: 1A
+HOST: https://private-anon-mock.apiary-mock.com
+
+# Task Manager API
+
+API pro správu úkolů s JWT autentizací.
+
+## Authentication [/auth]
+
+### Login [POST /auth/login]
+
+Přihlášení uživatele a získání JWT tokenu.
+
++ Request (application/json)
+
+        {
+            "username": "admin",
+            "password": "password123"
+        }
+
++ Response 200 (application/json)
+
+        {
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE2MzAwMDAwMDAsImV4cCI6MTYzMDA4NjQwMH0.abc123def456",
+            "username": "admin",
+            "userId": 1
+        }
+
++ Response 401 (application/json)
+
+        {
+            "error": "Invalid credentials"
+        }
+
+## Tasks Collection [/tasks]
+
+### List All Tasks [GET]
+
+Získání seznamu všech úkolů.
+
++ Request
+    + Headers
+    
+            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
++ Response 200 (application/json)
+
+        [
+            {
+                "id": 1,
+                "title": "Dokončit projekt Angular",
+                "completed": false,
+                "dueDate": "2024-12-31",
+                "userId": 1
+            },
+            {
+                "id": 2,
+                "title": "Napsat dokumentaci",
+                "completed": true,
+                "dueDate": "2024-12-15",
+                "userId": 1
+            },
+            {
+                "id": 3,
+                "title": "Code review",
+                "completed": false,
+                "dueDate": "2024-12-20",
+                "userId": 1
+            },
+            {
+                "id": 4,
+                "title": "Testování aplikace",
+                "completed": false,
+                "dueDate": "2024-12-25",
+                "userId": 1
+            },
+            {
+                "id": 5,
+                "title": "Deployment na server",
+                "completed": true,
+                "dueDate": "2024-12-10",
+                "userId": 1
+            },
+            {
+                "id": 6,
+                "title": "Příprava prezentace",
+                "completed": false,
+                "dueDate": "2024-12-28",
+                "userId": 1
+            },
+            {
+                "id": 7,
+                "title": "Optimalizace výkonu",
+                "completed": false,
+                "dueDate": "2024-12-22",
+                "userId": 1
+            },
+            {
+                "id": 8,
+                "title": "Bezpečnostní audit",
+                "completed": true,
+                "dueDate": "2024-12-05",
+                "userId": 1
+            },
+            {
+                "id": 9,
+                "title": "Aktualizace závislostí",
+                "completed": false,
+                "dueDate": "2024-12-18",
+                "userId": 1
+            },
+            {
+                "id": 10,
+                "title": "Školení týmu",
+                "completed": false,
+                "dueDate": "2024-12-30",
+                "userId": 1
+            }
+        ]
+
+### Create a New Task [POST]
+
+Vytvoření nového úkolu.
+
++ Request (application/json)
+    + Headers
+    
+            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    
+    + Body
+
+            {
+                "title": "Nový úkol",
+                "completed": false,
+                "dueDate": "2024-12-31",
+                "userId": 1
+            }
+
++ Response 201 (application/json)
+
+        {
+            "id": 11,
+            "title": "Nový úkol",
+            "completed": false,
+            "dueDate": "2024-12-31",
+            "userId": 1
+        }
+
+## Task [/tasks/{id}]
+
++ Parameters
+    + id: 1 (number) - ID úkolu
+
+### View a Task Detail [GET]
+
+Získání detailu konkrétního úkolu.
+
++ Request
+    + Headers
+    
+            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
++ Response 200 (application/json)
+
+        {
+            "id": 1,
+            "title": "Dokončit projekt Angular",
+            "completed": false,
+            "dueDate": "2024-12-31",
+            "userId": 1
+        }
+
+### Update a Task [PUT]
+
+Aktualizace existujícího úkolu.
+
++ Request (application/json)
+    + Headers
+    
+            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkjXVCJ9...
+    
+    + Body
+
+            {
+                "id": 1,
+                "title": "Dokončit projekt Angular - HOTOVO",
+                "completed": true,
+                "dueDate": "2024-12-31",
+                "userId": 1
+            }
+
++ Response 200 (application/json)
+
+        {
+            "id": 1,
+            "title": "Dokončit projekt Angular - HOTOVO",
+            "completed": true,
+            "dueDate": "2024-12-31",
+            "userId": 1
+        }
+
+### Delete a Task [DELETE]
+
+Smazání úkolu.
+
++ Request
+    + Headers
+    
+            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
++ Response 204
