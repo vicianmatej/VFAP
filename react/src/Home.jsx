@@ -1,24 +1,7 @@
-/*
- * Home.jsx — Domovská / úvodní stránka
- *
- * Jednoduchá stránka, která:
- * - Zobrazí přehled funkcí aplikace
- * - Má tlačítko pro přechod na přihlášení
- *
- * KONCEPTY:
- * • export function → pojmenovaný export (importujeme jako { Home })
- * • import { Link } → React Router komponent pro navigaci
- */
 
 import { Container, Card, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
-/*
- * export function Home() → pojmenovaný export
- * Na rozdíl od: export default function → tam importujeme bez závorek
- * Použití: import { Home } from './Home.jsx'   ← složené závorky = pojmenovaný export
- *          import Home from './Home.jsx'        ← bez závorek = default export
- */
 export function Home() {
   return (
     <Container className="py-5">
@@ -69,8 +52,6 @@ export function Home() {
             { icon: '📅', title: 'Datepicker', desc: 'Výběr data splnění' },
             { icon: '🔔', title: 'Snackbar', desc: 'Toast notifikace' },
           ].map((item, index) => (
-            // .map() → prochází pole a vrací JSX pro každý prvek
-            // index = pořadí prvku (0, 1, 2...) → používáme jako key
             <div key={index} style={{
               background: 'white',
               borderRadius: '12px',
@@ -89,11 +70,6 @@ export function Home() {
           ))}
         </div>
 
-        {/*
-         * Link → React Router komponent pro navigaci
-         * to="/login" → přesměruje na /login (bez reloadu stránky)
-         * Button as={Link} → Bootstrap tlačítko chová se jako Link
-         */}
         <Button
           as={Link}
           to="/login"

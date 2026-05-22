@@ -173,7 +173,7 @@ export default function Tasks() {
     setShowForm(true);
   };
 
-  // Odhlášení — smazání localStorage
+  // Odhlášení
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('username');
@@ -351,7 +351,6 @@ export default function Tasks() {
         <Table striped hover responsive className="mb-0">
           <thead>
             <tr>
-              {/* Kliknutí na záhlaví → řazení */}
               <th
                 style={{ cursor: 'pointer', userSelect: 'none' }}
                 onClick={() => handleSort('title')}

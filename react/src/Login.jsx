@@ -15,7 +15,7 @@ export default function Login() {
   const navigate = useNavigate();
   const API_URL = 'https://private-e05ef5-matejvician.apiary-mock.com';
 
-  // Přihlášení — odeslání formuláře
+  // Přihlášení
   const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -47,7 +47,6 @@ export default function Login() {
       if (response.ok) {
         const data = await response.json();
 
-        // Uložení tokenu do localStorage
         localStorage.setItem('token', data.token);
         localStorage.setItem('username', data.username);
         localStorage.setItem('userId', data.userId.toString());
@@ -89,7 +88,7 @@ export default function Login() {
 
         {/* Horní barevný pruh */}
         <div style={{
-          background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+          background: 'linear-gradient(135deg, #a9abf5 0%, #4b95f7 100%)',
           padding: '2rem',
           textAlign: 'center',
           color: 'white'

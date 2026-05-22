@@ -1,18 +1,7 @@
-/* =====================================================
-   REACT TASK MANAGER - GLOBÁLNÍ STYLY
-   Používáme Google Font "Inter" pro moderní typografii.
-   Barvy jsou v proměnných (CSS custom properties / variables)
-   aby šlo snadno změnit celou barevnou paletu na jednom místě.
-   ===================================================== */
 
 /* Načtení fontu Inter z Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* -------------------------------------------------------
-   CSS PROMĚNNÉ (Custom Properties)
-   Definují barevnou paletu a stíny pro celou aplikaci.
-   Změnou jedné hodnoty zde se změní celý vzhled aplikace.
-   ------------------------------------------------------- */
 :root {
   --primary: #6366f1;        /* Hlavní fialová barva (indigo) */
   --primary-dark: #4f46e5;   /* Tmavší varianta pro hover efekty */
@@ -32,11 +21,6 @@
   --radius-sm: 8px;          /* Menší zaoblení (tlačítka, inputy) */
 }
 
-/* -------------------------------------------------------
-   RESET A ZÁKLADNÍ NASTAVENÍ
-   * = selektor, který vybere VŠECHNY prvky na stránce.
-   box-sizing: border-box = padding a border jsou UVNITŘ šířky elementu.
-   ------------------------------------------------------- */
 * {
   margin: 0;
   padding: 0;
@@ -48,10 +32,10 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg);
   color: var(--text);
-  -webkit-font-smoothing: antialiased; /* Vyhlazení fontů na macOS/iOS */
-  padding-top: 120px;  /* Velké odsazení pod fixní navbar — správné na všech stránkách */
-  min-height: 100vh;    /* Minimální výška = výška viewportu */
-  line-height: 1.6;     /* Řádkování textu */
+  -webkit-font-smoothing: antialiased;
+  padding-top: 120px;
+  min-height: 100vh;
+  line-height: 1.6;
 }
 
 /* #root = hlavní div ve kterém React renderuje celou aplikaci */
@@ -59,18 +43,15 @@ body {
   min-height: 100vh;
 }
 
-/* =====================================================
-   NAVBAR - Horní navigační lišta
-   position: fixed = přichycena nahoru i při scrollování
-   ===================================================== */
+
 .navbar {
   background-color: rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(16px);          /* Efekt rozmazání pod navbar */
+  backdrop-filter: blur(16px);          
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border) !important;
   box-shadow: var(--shadow-sm) !important;
   padding: 0.85rem 0 !important;
-  transition: all 0.3s ease !important; /* Plynulý přechod při změně stavu */
+  transition: all 0.3s ease !important;
 }
 
 /* Logo / značka v navbaru */
@@ -88,7 +69,7 @@ body {
   font-size: 0.875rem !important;
   padding: 0.4rem 0.85rem !important;
   border-radius: var(--radius-sm) !important;
-  transition: all 0.2s ease !important; /* Plynulý přechod pro hover efekt */
+  transition: all 0.2s ease !important;
   margin: 0 2px;
 }
 
@@ -105,10 +86,8 @@ body {
   font-weight: 600 !important;
 }
 
-/* =====================================================
-   KARTY (Cards)
-   Bílé panely s jemným stínem a zaoblenými rohy
-   ===================================================== */
+
+
 .card {
   border: 1px solid var(--border) !important;
   border-radius: var(--radius) !important;
@@ -124,9 +103,8 @@ body {
   transform: translateY(-1px);
 }
 
-/* =====================================================
-   TLAČÍTKA (Buttons)
-   ===================================================== */
+
+
 .btn {
   border-radius: var(--radius-sm) !important;
   font-weight: 600 !important;
@@ -195,9 +173,8 @@ body {
   transform: translateY(-1px);
 }
 
-/* =====================================================
-   FORMULÁŘOVÉ PRVKY (Form Controls)
-   ===================================================== */
+
+
 .form-control {
   border: 1.5px solid var(--border) !important;
   border-radius: var(--radius-sm) !important;
@@ -226,9 +203,8 @@ body {
   margin-bottom: 0.4rem !important;
 }
 
-/* =====================================================
-   ZÁLOŽKY (Tabs)
-   ===================================================== */
+
+
 .nav-tabs {
   border-bottom: 2px solid var(--border) !important;
   gap: 4px;
@@ -261,9 +237,8 @@ body {
   margin-bottom: -2px !important;
 }
 
-/* =====================================================
-   TABULKA (Table)
-   ===================================================== */
+
+
 .table {
   margin-bottom: 0 !important;
   font-size: 0.875rem;
@@ -294,10 +269,8 @@ body {
   background-color: #f8fafc !important;
 }
 
-/* =====================================================
-   BADGE / ŠTÍTEK
-   Barevné označení stavu úkolu
-   ===================================================== */
+
+
 .badge {
   padding: 0.35rem 0.75rem !important;
   font-weight: 600 !important;
@@ -316,9 +289,8 @@ body {
   color: #92400e !important;
 }
 
-/* =====================================================
-   INPUT GROUP - Vyhledávací pole
-   ===================================================== */
+
+
 .input-group-text {
   background-color: white !important;
   border: 1.5px solid var(--border) !important;
@@ -341,9 +313,8 @@ body {
   border-color: var(--primary) !important;
 }
 
-/* =====================================================
-   NADPISY
-   ===================================================== */
+
+
 h1 {
   color: var(--text);
   font-weight: 700;
@@ -357,9 +328,8 @@ h2 {
   letter-spacing: -0.3px;
 }
 
-/* =====================================================
-   STRÁNKOVÁNÍ (Pagination)
-   ===================================================== */
+
+
 .pagination .page-link {
   border-radius: var(--radius-sm) !important;
   border: 1.5px solid var(--border) !important;
@@ -381,27 +351,24 @@ h2 {
   border-color: var(--primary) !important;
 }
 
-/* =====================================================
-   CONTAINER - Hlavní obsah stránky
-   ===================================================== */
+
+
 .container {
-  padding-top: 0;
+  padding-top: 2rem;
   padding-bottom: 3rem;
   max-width: 960px !important;
 }
 
-/* =====================================================
-   ANIMACE - Plynulé zobrazení prvků
-   @keyframes = definice klíčových snímků animace
-   ===================================================== */
+
+
 @keyframes fadeInUp {
   from {
-    opacity: 0;              /* Začíná neviditelný */
-    transform: translateY(16px);  /* Začíná 16px níže */
+    opacity: 0;
+    transform: translateY(16px);
   }
   to {
-    opacity: 1;              /* Končí viditelný */
-    transform: translateY(0);     /* Končí na správné pozici */
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -410,9 +377,8 @@ h2 {
   animation: fadeInUp 0.35s ease forwards;
 }
 
-/* =====================================================
-   TOAST / SNACKBAR - Notifikace
-   ===================================================== */
+
+
 .toast {
   border-radius: var(--radius) !important;
   border: none !important;
@@ -423,9 +389,8 @@ h2 {
   background: #1e293b !important;
 }
 
-/* =====================================================
-   ALERT - Zprávy o výsledku přihlášení
-   ===================================================== */
+
+
 .alert {
   border-radius: var(--radius-sm) !important;
   border: none !important;

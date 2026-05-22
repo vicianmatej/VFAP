@@ -17,7 +17,7 @@ import { HttpClient } from '@angular/common/http';
       <div style="width: 100%; max-width: 420px; background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(99,102,241,0.12), 0 2px 8px rgba(0,0,0,0.06); overflow: hidden;" class="animate-in">
 
         <!-- Barevný pruh nahoře -->
-        <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 2rem; text-align: center; color: white;">
+        <div style="background: linear-gradient(135deg, #a9abf5 0%, #4b95f7 100%); padding: 2rem; text-align: center; color: white;">
           <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📋</div>
           <h2 style="margin: 0; font-weight: 700; font-size: 1.5rem; color: white;">Task Manager</h2>
           <p style="margin: 0.5rem 0 0; opacity: 0.85; font-size: 0.875rem;">Přihlaste se k vašemu účtu</p>
@@ -69,7 +69,7 @@ export class LoginComponent {
   // Dependency Injection
   constructor(private router: Router, private http: HttpClient) { }
 
-  // Přihlášení — volá se při odeslání formuláře
+  // Přihlášení
   handleLogin() {
     // Validace polí
     if (!this.username || !this.password) {
@@ -94,7 +94,7 @@ export class LoginComponent {
       { username: this.username, password: this.password }
     ).subscribe({
       next: (response) => {
-        // Uložení tokenu do localStorage
+       
         localStorage.setItem('token', response.token);
         localStorage.setItem('username', response.username);
         localStorage.setItem('userId', response.userId.toString());

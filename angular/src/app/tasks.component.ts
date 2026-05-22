@@ -1,5 +1,4 @@
 // tasks.component.ts — Správa úkolů (Angular)
-// CREATE → POST /tasks | READ → GET /tasks | UPDATE → PUT /tasks/{id} | DELETE → DELETE /tasks/{id}
 
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
@@ -405,13 +404,13 @@ export class TasksComponent implements OnInit {
     this.filterAndSortTasks();
   }
 
-  // Snackbar — zobrazení notifikace na 3 sekundy
+  // Snackbar
   showSnackbar(message: string) {
     this.snackbar = { show: true, message };
     setTimeout(() => this.snackbar = { show: false, message: '' }, 3000);
   }
 
-  // Formulář — otevřít pro nový úkol
+  // Formulář — otevřít
   openForm() {
     this.showForm = true;
     this.editingTask = null;
@@ -484,7 +483,7 @@ export class TasksComponent implements OnInit {
     this.showForm = true;
   }
 
-  // Odhlášení — smazání localStorage
+  // Odhlášení
   handleLogout() {
     localStorage.removeItem('token');
     localStorage.removeItem('username');
