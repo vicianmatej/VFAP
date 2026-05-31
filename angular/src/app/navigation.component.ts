@@ -1,5 +1,3 @@
-// navigation.component.ts — Navigační lišta (Angular)
-
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 

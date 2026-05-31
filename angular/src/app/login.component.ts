@@ -1,5 +1,3 @@
-// login.component.ts — Přihlašovací komponenta (Angular)
-
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -30,15 +28,13 @@ import { HttpClient } from '@angular/common/http';
             <!-- Uživatelské jméno -->
             <div class="mb-3">
               <label class="form-label">Uživatelské jméno</label>
-              <input type="text" class="form-control" placeholder="Zadejte: admin" [(ngModel)]="username" name="username" />
-              <small style="color: #94a3b8; font-size: 0.78rem;">Přihlašovací jméno: <strong>admin</strong></small>
+              <input type="text" class="form-control" placeholder="Zadejte uživatelské jméno" [(ngModel)]="username" name="username" />
             </div>
 
             <!-- Heslo -->
             <div class="mb-4">
               <label class="form-label">Heslo</label>
-              <input type="password" class="form-control" placeholder="Zadejte: password123" [(ngModel)]="password" name="password" />
-              <small style="color: #94a3b8; font-size: 0.78rem;">Heslo: <strong>password123</strong></small>
+              <input type="password" class="form-control" placeholder="Zadejte heslo" [(ngModel)]="password" name="password" />
             </div>
 
             <!-- Tlačítko přihlásit -->
@@ -78,9 +74,8 @@ export class LoginComponent {
       return;
     }
 
-    // Kontrola přihlašovacích údajů
     if (this.username !== 'admin' || this.password !== 'password123') {
-      this.message = 'Nesprávné údaje. Použijte: admin / password123';
+      this.message = 'Neplatné uživatelské jméno nebo heslo';
       this.isSuccess = false;
       return;
     }
@@ -105,7 +100,7 @@ export class LoginComponent {
         setTimeout(() => this.router.navigate(['/tasks']), 1000);
       },
       error: () => {
-        this.message = 'Chyba přihlášení. Zkuste: admin / password123';
+        this.message = 'Nepodařilo se přihlásit';
         this.isSuccess = false;
         this.loading = false;
       }

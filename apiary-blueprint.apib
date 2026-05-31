@@ -9,7 +9,7 @@ API pro správu úkolů s JWT autentizací.
 
 ### Login [POST /auth/login]
 
-Přihlášení uživatele a získání JWT tokenu.
+Přihlášení uživatele a získání JWT tokenu. Tento mock endpoint validuje pouze konkrétní username/password: `admin` / `password123`.
 
 + Request (application/json)
 
@@ -24,6 +24,13 @@ Přihlášení uživatele a získání JWT tokenu.
             "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE2MzAwMDAwMDAsImV4cCI6MTYzMDA4NjQwMH0.abc123def456",
             "username": "admin",
             "userId": 1
+        }
+
++ Request (application/json)
+
+        {
+            "username": "incorrect",
+            "password": "wrongpass"
         }
 
 + Response 401 (application/json)

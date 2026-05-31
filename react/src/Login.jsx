@@ -1,5 +1,3 @@
-// Login.jsx — Přihlašovací stránka
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Container, Form, Button, Alert } from 'react-bootstrap';
@@ -26,9 +24,8 @@ export default function Login() {
       return;
     }
 
-    // Kontrola přihlašovacích údajů
     if (username !== 'admin' || password !== 'password123') {
-      setMessage('Nesprávné údaje. Použijte: admin / password123');
+      setMessage('Neplatné uživatelské jméno nebo heslo');
       setVariant('danger');
       return;
     }
@@ -56,11 +53,11 @@ export default function Login() {
 
         setTimeout(() => navigate('/tasks'), 1000);
       } else {
-        setMessage('Chyba přihlášení. Zkuste: admin / password123');
+        setMessage('Nepodařilo se přihlásit');
         setVariant('danger');
       }
     } catch (error) {
-      setMessage('Chyba přihlášení. Zkuste: admin / password123');
+      setMessage('Nepodařilo se přihlásit');
       setVariant('danger');
     } finally {
       setLoading(false);
@@ -111,13 +108,10 @@ export default function Login() {
               <Form.Label>Uživatelské jméno</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="Zadejte: admin"
+                placeholder="Zadejte uživatelské jméno"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
-              <Form.Text style={{ color: '#94a3b8', fontSize: '0.78rem' }}>
-                Přihlašovací jméno: <strong>admin</strong>
-              </Form.Text>
             </Form.Group>
 
             {/* Heslo */}
@@ -125,13 +119,10 @@ export default function Login() {
               <Form.Label>Heslo</Form.Label>
               <Form.Control
                 type="password"
-                placeholder="Zadejte: password123"
+                placeholder="Zadejte heslo"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <Form.Text style={{ color: '#94a3b8', fontSize: '0.78rem' }}>
-                Heslo: <strong>password123</strong>
-              </Form.Text>
             </Form.Group>
 
             {/* Tlačítko přihlásit */}

@@ -1,11 +1,3 @@
-/*
- * Tasks.jsx — Správa úkolů (CRUD + tabulka + komponenty)
- *
- * CREATE  → POST /tasks
- * READ    → GET /tasks
- * UPDATE  → PUT /tasks/{id}
- * DELETE  → DELETE /tasks/{id}
- */
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';

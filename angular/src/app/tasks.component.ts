@@ -1,4 +1,3 @@
-// tasks.component.ts — Správa úkolů (Angular)
 
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
@@ -19,8 +18,8 @@ interface Task {
   selector: 'app-tasks',
   standalone: true,
   imports: [
-    CommonModule,  // *ngFor, *ngIf, [ngClass]
-    FormsModule    // [(ngModel)]
+    CommonModule,
+    FormsModule
   ],
   template: `
     <div class="container">

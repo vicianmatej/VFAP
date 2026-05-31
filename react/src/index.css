@@ -1,24 +1,23 @@
 
-/* Načtení fontu Inter z Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --primary: #6366f1;        /* Hlavní fialová barva (indigo) */
-  --primary-dark: #4f46e5;   /* Tmavší varianta pro hover efekty */
-  --primary-light: #e0e7ff;  /* Světlá varianta pro pozadí */
-  --success: #10b981;        /* Zelená barva pro úspěch / dokončeno */
-  --warning: #f59e0b;        /* Žlutá barva pro aktivní / varování */
-  --danger: #ef4444;         /* Červená barva pro chybu / smazat */
-  --bg: #f8fafc;             /* Barva pozadí celé stránky */
-  --surface: #ffffff;        /* Barva povrchu karet a panelů */
-  --border: #e2e8f0;         /* Barva ohraničení */
-  --text: #1e293b;           /* Hlavní barva textu */
-  --text-muted: #64748b;     /* Tlumená barva textu (popisy, hints) */
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --primary-light: #e0e7ff;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --bg: #f8fafc; 
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-muted: #64748b;
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
   --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.06);
   --shadow-lg: 0 10px 15px rgba(0,0,0,0.06), 0 4px 6px rgba(0,0,0,0.05);
-  --radius: 12px;            /* Zaoblení rohů karet */
-  --radius-sm: 8px;          /* Menší zaoblení (tlačítka, inputy) */
+  --radius: 12px;
+  --radius-sm: 8px;
 }
 
 * {
@@ -38,7 +37,7 @@ body {
   line-height: 1.6;
 }
 
-/* #root = hlavní div ve kterém React renderuje celou aplikaci */
+/* hlavní div */
 #root {
   min-height: 100vh;
 }

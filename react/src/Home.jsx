@@ -5,16 +5,13 @@ import { Link } from 'react-router-dom';
 export function Home() {
   return (
     <Container className="py-5">
-      {/* Karta s úvodním textem */}
       <div style={{
         textAlign: 'center',
         maxWidth: '700px',
         margin: '0 auto'
       }}>
-        {/* Ikona */}
         <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📋</div>
 
-        {/* Hlavní nadpis */}
         <h1 style={{
           fontSize: '2.25rem',
           fontWeight: 800,
@@ -35,7 +32,6 @@ export function Home() {
           {' '}s využitím Apiary mock API.
         </p>
 
-        {/* Mřížka funkcí */}
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -43,7 +39,6 @@ export function Home() {
           marginBottom: '2.5rem',
           textAlign: 'left'
         }}>
-          {/* Každá funkce = karta */}
           {[
             { icon: '🔐', title: 'JWT autentizace', desc: 'Přihlášení a localStorage' },
             { icon: '🔀', title: 'Routing', desc: '6 stránek bez reloadu' },
